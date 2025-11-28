@@ -6,6 +6,8 @@ import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.client5.http.io.HttpClientConnectionManager;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.http.client.ClientHttpRequestFactorySettings;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
@@ -38,6 +40,11 @@ public class RestClientConfig {
 
     @Bean("restClientWithApacheHttpClient5")
     public RestClient restClientWithApacheHttpClient5() {
+
+        ClientHttpRequestFactorySettings factorySettings = ClientHttpRequestFactorySettings.defaults()
+                .withConnectTimeout(Duration.ofMillis(2))
+                .withReadTimeout(Duration.ofMillis(5));
+
         HttpClientConnectionManager connectionManager =
                 PoolingHttpClientConnectionManagerBuilder.create()
                         .setMaxConnTotal(100)
@@ -46,9 +53,18 @@ public class RestClientConfig {
 
         CloseableHttpClient httpClient =
                 HttpClients.custom().setConnectionManager(connectionManager).build();
-
+/*
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.http.client.JettyClientHttpRequestFactory;
+import org.springframework.http.client.ReactorClientHttpRequestFactory;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+*/
         return RestClient.builder()
                 .requestFactory(new HttpComponentsClientHttpRequestFactory(httpClient))
+                .requestFactory(ClientHttpRequestFactoryBuilder.httpComponents().build(factorySettings))
+                .requestFactory(ClientHttpRequestFactoryBuilder.detect().build(factorySettings))
                 .baseUrl("https://jsonplaceholder.typicode.com")
                 .build();
     }

@@ -1,4 +1,4 @@
-package com.example.httpclient.service;
+package com.example.httpclient.config;
 
 import java.util.List;
 

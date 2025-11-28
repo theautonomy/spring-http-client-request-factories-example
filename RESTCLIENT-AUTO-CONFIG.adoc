@@ -1,0 +1,52 @@
+== Configuration
+
+spring.http.clients.connect-timeout=
+spring.http.clients.read-timeout
+spring.http.clients.imperative.factory
+spring.http.clients.redirects
+spring.http.clients.ssl.bundle
+
+== Dependency
+spring-boot-starter-restclient
+
+== Service Client level configuration
+http-client.registration.service-1.name=
+http-client.registration.service-1.description=
+http-client.registration.service-1.factory=
+http-client.registration.service-1.connect-timeout=
+http-client.registration.service-1.read-timeout=
+
+== HttpComponentsClientHttpRequestFactoryBuilder determination
+* If http-client.registration.service-1.factory is set, use it
+* Otherwise, if spring.http.clients.imperative.factory is set, use it
+* Otherwise, detect using  ClientHttpRequestFactoryBuilder.detect();
+
+--> httpComponentsClientHttpRequestFactoryBuilder
+
+== Set ClientHttpRequestFactorySettings if needed 
+* if  http-client.registration.service-1.connect-timeout or http-client.registration.service-1.read-timeout is set, 
+* or if spring.http.clients.connect-timeout or spring.http.clients.read-timeout is set,
+** Set it as
+```
+        ClientHttpRequestFactorySettings factorySettings = ClientHttpRequestFactorySettings.defaults()
+                .withConnectTimeout(Duration.ofMillis(2))
+                .withReadTimeout(Duration.ofMillis(5));
+````
+* Otherwise, factorySettings = null
+
+== Create RestClient.Builder for each service
+
+@AutoWired
+RestClient.Builder builder;
+
+RestClient.Builder newBuilder = builder.clone();
+
+if factorySettings != null 
+        newBuider
+                .requestFactory(clientHttpRequestFactoryBuilder.build(factorySettings))
+if baseUrl != null
+        newBuider
+                .baseUrl(baseUrl);
+
+return newBuider; 
+

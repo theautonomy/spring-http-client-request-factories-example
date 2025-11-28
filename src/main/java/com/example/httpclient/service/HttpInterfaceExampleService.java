@@ -2,6 +2,7 @@ package com.example.httpclient.service;
 
 import java.util.List;
 
+import com.example.httpclient.config.JsonPlaceholderHttpInterface;
 import com.example.httpclient.model.JsonPlaceholderPost;
 
 import org.springframework.beans.factory.annotation.Qualifier;
